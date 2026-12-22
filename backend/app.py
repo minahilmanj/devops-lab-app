@@ -84,6 +84,27 @@ def api_notes():
     cur.close(); conn.close()
     return jsonify(data)
 
+@app.route("/api/notes", methods=["POST"])
+def api_add():
+    text = (request.get_json(silent=True) or {}).get("text", "").strip()
+    if not text:
+        return jsonify(error="text required"), 400
+    conn = get_conn()
+    cur = conn.cursor()
+    cur.execute("INSERT INTO notes (text) VALUES (%s)", (text,))
+    conn.commit()
+    cur.close(); conn.close()
+    return jsonify(ok=True), 201
+
+@app.route("/api/notes/<int:note_id>", methods=["DELETE"])
+def api_delete(note_id):
+    conn = get_conn()
+    cur = conn.cursor()
+    cur.execute("DELETE FROM notes WHERE id = %s", (note_id,))
+    conn.commit()
+    cur.close(); conn.close()
+    return jsonify(ok=True)
+
 @app.route("/health")
 def health():
    return "200", 200

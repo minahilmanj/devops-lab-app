@@ -1,0 +1,29 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>DevOps Notes</title></head>
+<body style="font-family:sans-serif;max-width:600px;margin:40px auto">
+<h1 id="title">DevOps Notes App</h1>
+<form id="form"><input id="note" placeholder="Write a note" required> <button id="add">Add</button></form>
+<p>Total notes: <b id="count">0</b></p>
+<ul id="notes"></ul>
+<script>
+async function load() {
+  const data = await (await fetch('/api/notes')).json();
+  count.textContent = data.length;
+  notes.replaceChildren(...data.map(n => {
+    const li = document.createElement('li'), b = document.createElement('button');
+    b.textContent = 'Delete'; b.className = 'delete';
+    b.onclick = async () => { await fetch('/api/notes/' + n.id, {method: 'DELETE'}); load(); };
+    li.append(n.text + ' ', b);
+    return li;
+  }));
+}
+const form = document.getElementById('form'), note = document.getElementById('note'),
+      count = document.getElementById('count'), notes = document.getElementById('notes');
+form.onsubmit = async e => {
+  e.preventDefault();
+  await fetch('/api/notes', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({text: note.value})});
+  note.value = ''; load();
+};
+load();
+</script>
+</body></html>
